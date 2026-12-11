@@ -22,7 +22,7 @@ class ProductIn(BaseModel):
     description: str = ""
     image_url: str = ""
     price: float = Field(gt=0)
-    mrp: float = 0
+    mrp: float = Field(default=0, ge=0)
     category_id: int
     stock: int = Field(default=0, ge=0)
 
@@ -37,7 +37,7 @@ class CartItemIn(BaseModel):
 
 
 class CheckoutIn(BaseModel):
-    items: List[CartItemIn]
+    items: List[CartItemIn] = Field(min_length=1)  # khali cart par order nahi
     payment_method: str = "cod"
 
 

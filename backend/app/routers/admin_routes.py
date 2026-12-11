@@ -45,6 +45,8 @@ def admin_delete_product(product_id: int, db: Session = Depends(get_db),
     p = db.get(models.Product, product_id)
     if not p:
         raise HTTPException(404, "Product not found")
+    if db.query(models.OrderItem).filter_by(product_id=p.id).first():
+        raise HTTPException(400, "This product has orders and cannot be deleted")
     if p.inventory:
         db.delete(p.inventory)
     db.delete(p)
@@ -55,7 +57,7 @@ def admin_delete_product(product_id: int, db: Session = Depends(get_db),
 @router.post("/categories")
 def add_category(data: schemas.CategoryIn, db: Session = Depends(get_db),
                  user=Depends(require_role("admin"))):
-    if db.query(models.Category).filter_by(name=data.name).first():
+    if db.query(models.Category).filter(models.Category.name.ilike(data.name.strip())).first():
         raise HTTPException(400, "Category already exists")
     c = models.Category(name=data.name)
     db.add(c)

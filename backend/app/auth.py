@@ -9,16 +9,26 @@ from . import models
 SECRET = os.getenv("JWT_SECRET", "change-me-in-production")
 
 
+# Render free tier CPU bahut slow hai: 100k rounds par login 10-90s lag raha tha.
+# 20k rounds demo ke liye safe + fast hai; count hash me save hota hai taaki
+# purane hash bhi verify ho jayein aur baad me count badhaya ja sake.
+ITERATIONS = 20_000
+
+
 def hash_password(password: str) -> str:
     # Password ko seedha save nahi karte, salt ke sath hash karte hain
     salt = secrets.token_hex(16)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100_000)
-    return f"{salt}${digest.hex()}"
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), ITERATIONS)
+    return f"{ITERATIONS}${salt}${digest.hex()}"
 
 
 def verify_password(password: str, stored: str) -> bool:
-    salt, digest = stored.split("$")
-    check = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100_000)
+    parts = stored.split("$")
+    if len(parts) == 3:  # naya format: iterations$salt$digest
+        iterations, salt, digest = int(parts[0]), parts[1], parts[2]
+    else:  # purana format: salt$digest (100k rounds)
+        iterations, salt, digest = 100_000, parts[0], parts[1]
+    check = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), iterations)
     return hmac.compare_digest(check.hex(), digest)
 
 

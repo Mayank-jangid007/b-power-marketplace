@@ -7,16 +7,18 @@ export default function Login() {
   const [mode, setMode] = useState("login");
   const [form, setForm] = useState({ name: "", email: "", password: "", role: "customer", shop_name: "" });
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
+    setBusy(true); setError("");
     try {
       const data = await api(`/api/auth/${mode}`, { method: "POST", body: JSON.stringify(form) });
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
       window.location.href = data.user.role === "vendor" ? "/vendor"
         : data.user.role === "admin" ? "/admin" : "/marketplace";
-    } catch (err) { setError(err.message); }
+    } catch (err) { setError(err.message); setBusy(false); }
   }
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
@@ -35,8 +37,8 @@ export default function Login() {
           {form.role === "vendor" && <input placeholder="Shop name" onChange={set("shop_name")} className="border rounded w-full px-3 py-2" />}
         </>)}
         {error && <p className="text-red-600">{error}</p>}
-        <button className="bg-emerald-600 text-white w-full py-2 rounded">
-          {mode === "login" ? "Login" : "Register"}
+        <button disabled={busy} className="bg-emerald-600 text-white w-full py-2 rounded disabled:bg-gray-400">
+          {busy ? "Please wait…" : mode === "login" ? "Login" : "Register"}
         </button>
       </form>
       <button onClick={() => setMode(mode === "login" ? "register" : "login")} className="mt-3 text-emerald-700 underline">

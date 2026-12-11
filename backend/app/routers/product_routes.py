@@ -1,6 +1,6 @@
 # Marketplace products: listing, search, category filter, details
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from ..database import get_db
 from .. import models
 
@@ -25,7 +25,10 @@ def product_out(p: models.Product):
 @router.get("/products")
 def list_products(q: str = "", category_id: int = 0, db: Session = Depends(get_db)):
     # Sirf approved vendor ke products dikhao
-    query = db.query(models.Product).join(models.Vendor).filter(models.Vendor.status == "approved")
+    query = db.query(models.Product).join(models.Vendor).filter(
+        models.Vendor.status == "approved").options(
+        joinedload(models.Product.vendor), joinedload(models.Product.category),
+        joinedload(models.Product.inventory))
     if q:
         query = query.filter(models.Product.name.ilike(f"%{q}%"))
     if category_id:

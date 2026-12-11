@@ -1,11 +1,12 @@
 # Price comparison ka business logic (router se alag, clean architecture)
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from .. import models
 
 
 def search_products(db: Session, query: str = "", sort: str = "price_low"):
     # Naam se search karo, har product ki saari platform prices lao
-    q = db.query(models.CompareProduct)
+    q = db.query(models.CompareProduct).options(
+        joinedload(models.CompareProduct.prices).joinedload(models.ProductPrice.platform))
     if query:
         q = q.filter(models.CompareProduct.name.ilike(f"%{query}%"))
     results = []

@@ -16,10 +16,10 @@ export default function Vendor() {
 
   async function load() {
     try {
-      setMe(await api("/api/vendor/me"));
-      setProducts(await api("/api/vendor/products"));
-      setOrders(await api("/api/vendor/orders"));
-      setCategories(await api("/api/categories"));
+      const [me, products, orders, categories] = await Promise.all([
+        api("/api/vendor/me"), api("/api/vendor/products"),
+        api("/api/vendor/orders"), api("/api/categories")]);
+      setMe(me); setProducts(products); setOrders(orders); setCategories(categories);
     } catch (e) { setMsg(e.message + " — please log in as a vendor"); }
   }
   useEffect(() => { load(); }, []);

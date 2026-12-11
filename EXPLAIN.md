@@ -182,3 +182,22 @@ README.md me pura likha hai. Short me:
    `uvicorn app.main:app --reload --port 8000`
 2. Frontend: `cd frontend`, `npm install`, `npm run dev`
 3. Browser: `http://localhost:3000`, API docs: `http://localhost:8000/docs`
+
+## 7. Bug fixes (11 Dec audit)
+- **Marketplace khali dikh raha tha:** demo vendors galti se "rejected" ho gaye
+  the aur kuch demo products delete ho gaye the. Ab `seed.py` har startup par
+  demo data ensure karta hai (self-heal) — demo vendor hamesha approved,
+  delete hua demo product wapas ban jata hai. Asli user data safe rehta hai.
+- **Login bahut slow tha (10-90 second):** password hashing ke 100k rounds
+  Render free CPU par bhari pad rahe the. Ab 20k rounds hain aur count hash
+  me save hota hai (`iterations$salt$digest`), purane hash bhi chalte hain.
+- **Loading state:** pehle data aane se pehle "No products found" dikhta tha.
+  Ab har page par "Loading…" dikhta hai, search me 300ms debounce hai
+  (har keystroke par request nahi), aur vendor/admin dashboard ka data
+  parallel (Promise.all) aata hai — pehle 4 request ek ke baad ek jati thi.
+- **Chhote fixes:** khali cart par order block, order error par rollback,
+  order wala product delete karne par saaf error (500 nahi), category
+  duplicate check case-insensitive, DB connection pool_pre_ping.
+- **Delay ki asal wajah:** Render free plan par server 15 min idle ke baad
+  so jata hai, pehli request par jaghne me 30-60 second lagte hain
+  (cold start). Warm hone par API 0.3-1 second me jawab deti hai.

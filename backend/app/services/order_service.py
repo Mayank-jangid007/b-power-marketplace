@@ -7,6 +7,14 @@ COMMISSION_RATE = 0.10  # platform har sale par 10% leta hai
 
 
 def place_order(db: Session, customer, items, payment_method: str):
+    try:
+        return _place_order(db, customer, items, payment_method)
+    except Exception:
+        db.rollback()  # error aaye to aadha order/stock change wapas lo
+        raise
+
+
+def _place_order(db: Session, customer, items, payment_method: str):
     # Cart ke har item ko check karo: product hai? stock hai?
     order = models.Order(customer_id=customer.id, total=0, status="placed")
     db.add(order)

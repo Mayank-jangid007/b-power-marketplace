@@ -27,7 +27,8 @@ def checkout(data: schemas.CheckoutIn, db: Session = Depends(get_db),
     # Order banao, vendor-wise split + commission service layer me hota hai
     order, groups = place_order(db, user, data.items, data.payment_method)
     result = order_out(order)
-    result["vendor_split"] = {str(v): len(items) for v, items in groups.items()}
+    result["vendor_split"] = {str(v): round(sum(i.price * i.qty for i in items), 2)
+                              for v, items in groups.items()}
     return result
 
 

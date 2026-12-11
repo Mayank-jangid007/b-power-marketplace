@@ -34,6 +34,8 @@ def add_product(data: schemas.ProductIn, db: Session = Depends(get_db),
     v = my_vendor(db, user)
     if v.status != "approved":
         raise HTTPException(403, "Admin approval is pending")
+    if not db.get(models.Category, data.category_id):
+        raise HTTPException(400, "Category not found")
     p = models.Product(name=data.name, description=data.description,
                        image_url=data.image_url, price=data.price, mrp=data.mrp,
                        category_id=data.category_id, vendor_id=v.id)
@@ -52,6 +54,8 @@ def edit_product(product_id: int, data: schemas.ProductIn, db: Session = Depends
     p = db.get(models.Product, product_id)
     if not p or p.vendor_id != v.id:
         raise HTTPException(404, "Product not found")
+    if not db.get(models.Category, data.category_id):
+        raise HTTPException(400, "Category not found")
     p.name, p.description, p.image_url = data.name, data.description, data.image_url
     p.price, p.mrp, p.category_id = data.price, data.mrp, data.category_id
     if p.inventory:
@@ -69,6 +73,8 @@ def delete_product(product_id: int, db: Session = Depends(get_db),
     p = db.get(models.Product, product_id)
     if not p or p.vendor_id != v.id:
         raise HTTPException(404, "Product not found")
+    if db.query(models.OrderItem).filter_by(product_id=p.id).first():
+        raise HTTPException(400, "This product has orders and cannot be deleted")
     if p.inventory:
         db.delete(p.inventory)
     db.delete(p)

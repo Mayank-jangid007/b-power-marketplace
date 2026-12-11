@@ -13,10 +13,11 @@ export default function Admin() {
 
   async function load() {
     try {
-      setVendors(await api("/api/admin/vendors"));
-      setProducts(await api("/api/admin/products"));
-      setOrders(await api("/api/admin/orders"));
-      setCommission(await api("/api/admin/commissions"));
+      const [vendors, products, orders, commission] = await Promise.all([
+        api("/api/admin/vendors"), api("/api/admin/products"),
+        api("/api/admin/orders"), api("/api/admin/commissions")]);
+      setVendors(vendors); setProducts(products);
+      setOrders(orders); setCommission(commission);
     } catch (e) { setMsg(e.message + " — please log in as admin"); }
   }
   useEffect(() => { load(); }, []);
@@ -33,7 +34,7 @@ export default function Admin() {
     e.preventDefault();
     try {
       await api("/api/admin/categories", { method: "POST", body: JSON.stringify({ name: catName }) });
-      setCatName(""); setMsg("Category created successfully");
+      setCatName(""); setMsg("Category created successfully"); load();
     } catch (err) { setMsg(err.message); }
   }
 

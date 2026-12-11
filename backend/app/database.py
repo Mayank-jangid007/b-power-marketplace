@@ -16,7 +16,9 @@ elif DATABASE_URL.startswith("postgresql://"):
 
 # SQLite ko ek extra setting chahiye hoti hai
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, connect_args=connect_args)
+# pool_pre_ping: band ho chuka connection pehle check karke naya banao (hang fix)
+engine = create_engine(DATABASE_URL, connect_args=connect_args,
+                       pool_pre_ping=True, pool_recycle=280)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 Base = declarative_base()
 

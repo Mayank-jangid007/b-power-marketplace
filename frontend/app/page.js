@@ -8,12 +8,19 @@ export default function ComparePage() {
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("price_low");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  // Search ya sort badle to backend se fresh data lao
+  // Search ya sort badle to backend se fresh data lao (300ms debounce:
+  // har keystroke par request nahi, server par load kam)
   useEffect(() => {
-    api(`/api/compare?q=${encodeURIComponent(q)}&sort=${sort}`)
-      .then(setItems)
-      .catch(() => setError("Unable to reach the server. Please try again shortly."));
+    setLoading(true);
+    const t = setTimeout(() => {
+      api(`/api/compare?q=${encodeURIComponent(q)}&sort=${sort}`)
+        .then((data) => { setItems(data); setError(""); })
+        .catch(() => setError("Unable to reach the server. Please try again shortly."))
+        .finally(() => setLoading(false));
+    }, 300);
+    return () => clearTimeout(t);
   }, [q, sort]);
 
   return (
@@ -65,7 +72,8 @@ export default function ComparePage() {
           </div>
         ))}
       </div>
-      {items.length === 0 && !error && <p className="text-gray-500">No products found.</p>}
+      {loading && <p className="text-gray-500">Loading prices… (first load may take up to a minute)</p>}
+      {!loading && items.length === 0 && !error && <p className="text-gray-500">No products found.</p>}
     </div>
   );
 }

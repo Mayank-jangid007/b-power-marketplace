@@ -7,6 +7,7 @@ export default function Cart() {
   const [cart, setCart] = useState([]);
   const [method, setMethod] = useState("cod");
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   useEffect(() => { setCart(JSON.parse(localStorage.getItem("cart") || "[]")); }, []);
 
   const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
@@ -19,6 +20,7 @@ export default function Cart() {
   }
 
   async function checkout() {
+    setBusy(true);
     try {
       const order = await api("/api/orders", {
         method: "POST",
@@ -26,8 +28,12 @@ export default function Cart() {
       });
       localStorage.removeItem("cart");
       setCart([]);
-      setMsg(`Order #${order.id} placed successfully. Total: ₹${order.total}. Vendor-wise split: ${JSON.stringify(order.vendor_split)}`);
+      const split = Object.entries(order.vendor_split || {})
+        .map(([v, amt]) => `Seller ${v}: ₹${amt}`).join(", ");
+      setMsg(`Order #${order.id} placed successfully. Total: ₹${order.total}.` +
+             (split ? ` Split by seller — ${split}.` : ""));
     } catch (e) { setMsg(e.message + " (please log in to continue)"); }
+    setBusy(false);
   }
 
   return (
@@ -53,7 +59,9 @@ export default function Cart() {
             <option value="upi">UPI</option>
             <option value="card">Card</option>
           </select>
-          <button onClick={checkout} className="bg-emerald-600 text-white px-4 py-2 rounded">Checkout</button>
+          <button disabled={busy} onClick={checkout} className="bg-emerald-600 text-white px-4 py-2 rounded disabled:bg-gray-400">
+            {busy ? "Placing order…" : "Checkout"}
+          </button>
         </div>
       )}
       {msg && <p className="mt-3 text-emerald-700">{msg}</p>}

@@ -9,11 +9,18 @@ export default function Marketplace() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState(0);
   const [msg, setMsg] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => { api("/api/categories").then(setCategories).catch(() => {}); }, []);
   useEffect(() => {
-    api(`/api/products?q=${encodeURIComponent(q)}&category_id=${cat}`)
-      .then(setProducts).catch(() => setMsg("Unable to reach the server. Please try again shortly."));
+    setLoading(true);
+    const t = setTimeout(() => {
+      api(`/api/products?q=${encodeURIComponent(q)}&category_id=${cat}`)
+        .then((data) => { setProducts(data); setMsg(""); })
+        .catch(() => setMsg("Unable to reach the server. Please try again shortly."))
+        .finally(() => setLoading(false));
+    }, 300);
+    return () => clearTimeout(t);
   }, [q, cat]);
 
   function addToCart(p) {
@@ -38,6 +45,8 @@ export default function Marketplace() {
         </select>
       </div>
       {msg && <p className="text-emerald-700 mb-2">{msg}</p>}
+      {loading && <p className="text-gray-500">Loading products… (first load may take up to a minute)</p>}
+      {!loading && products.length === 0 && <p className="text-gray-500">No products found.</p>}
       <div className="grid md:grid-cols-3 gap-4">
         {products.map((p) => (
           <div key={p.id} className="bg-white rounded shadow p-4">

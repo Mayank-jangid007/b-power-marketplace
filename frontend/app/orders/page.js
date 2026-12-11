@@ -6,8 +6,10 @@ import { api } from "../../lib/api";
 export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    api("/api/orders/mine").then(setOrders).catch((e) => setError(e.message));
+    api("/api/orders/mine").then(setOrders).catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
   }, []);
   return (
     <div>
@@ -22,7 +24,8 @@ export default function Orders() {
           ))}
         </div>
       ))}
-      {orders.length === 0 && !error && <p className="text-gray-500">You have no orders yet.</p>}
+      {loading && <p className="text-gray-500">Loading orders…</p>}
+      {!loading && orders.length === 0 && !error && <p className="text-gray-500">You have no orders yet.</p>}
     </div>
   );
 }
