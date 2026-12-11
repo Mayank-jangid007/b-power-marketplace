@@ -72,7 +72,7 @@ export default function ComparePage() {
           </div>
         ))}
       </div>
-      {loading && <p className="text-gray-500">Loading prices… (first load may take up to a minute)</p>}
+      {loading && <p className="text-gray-500">Loading prices… The backend is on Render&apos;s free tier, so the first load can take 30-60 seconds to wake up. Please wait a moment.</p>}
       {!loading && items.length === 0 && !error && <p className="text-gray-500">No products found.</p>}
     </div>
   );

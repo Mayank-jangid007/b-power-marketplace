@@ -1,6 +1,10 @@
 # Quick-Commerce Price Compare & Multi-Vendor Marketplace
 
 B-Power Industries take-home project by **Mayank Jangid**.
+
+> **Note:** The backend is hosted on Render's free tier, so the first load
+> may take 30-60 seconds to wake up. Please wait a moment and refresh if
+> products do not appear immediately.
 Two products in one platform:
 
 1. **Price comparison** — search a grocery product and compare Blinkit vs Zepto
