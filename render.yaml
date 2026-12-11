@@ -1,0 +1,32 @@
+# Render Blueprint — backend (FastAPI) deploy config
+# Render dashboard me: New > Blueprint > ye repo select karo, baaki automatic.
+# Frontend Vercel par jayega (frontend/vercel.json dekho).
+services:
+  - type: web
+    name: b-power-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # Render $PORT env deta hai, uvicorn usi par sunega
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      # JWT sign karne ki secret — Render khud strong value bana dega
+      - key: JWT_SECRET
+        generateValue: true
+      # Neeche wale free Postgres se automatic jud jayega.
+      # Agar DATABASE_URL khali rahe to backend SQLite par chalega (demo ke liye theek,
+      # lekin Render restart par data reset ho jayega — isliye Postgres better hai).
+      - key: DATABASE_URL
+        fromDatabase:
+          name: b-power-db
+          property: connectionString
+
+databases:
+  - name: b-power-db
+    plan: free
+    databaseName: bpower
+    user: bpower

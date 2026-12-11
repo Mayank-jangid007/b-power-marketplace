@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+python-dotenv
+psycopg2-binary
+requests
+beautifulsoup4
+playwright
