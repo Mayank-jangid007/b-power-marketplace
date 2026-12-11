@@ -7,9 +7,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL") or "sqlite:///./app.db"
-# Render/Supabase "postgres://" dete hain, SQLAlchemy ko "postgresql://" chahiye
+# Render/Supabase "postgres://" dete hain; hum psycopg2 driver use karte hain,
+# isliye URL ko "postgresql+psycopg2://" banana padta hai
 if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 # SQLite ko ek extra setting chahiye hoti hai
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
