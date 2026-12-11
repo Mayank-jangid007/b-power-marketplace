@@ -56,9 +56,13 @@ def extract_price(soup, selector: str):
     tag = soup.select_one(selector)
     if not tag:
         return None
-    text = tag.get_text().replace("₹", "").replace(",", "").strip()
+    # Currency symbol (₹/£/$) hata ke sirf number rakho
+    import re
+    match = re.search(r"[\d,]+(?:\.\d+)?", tag.get_text())
+    if not match:
+        return None
     try:
-        return float(text)
+        return float(match.group().replace(",", ""))
     except ValueError:
         return None
 

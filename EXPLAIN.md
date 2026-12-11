@@ -201,3 +201,16 @@ README.md me pura likha hai. Short me:
 - **Delay ki asal wajah:** Render free plan par server 15 min idle ke baad
   so jata hai, pehli request par jaghne me 30-60 second lagte hain
   (cold start). Warm hone par API 0.3-1 second me jawab deti hai.
+
+## 8. Images, categories, zyada products (11 Dec)
+- **Asli product images:** pehle `placehold.co` ke dummy box the. Ab har
+  product ki asli photo hai — Open Food Facts (pack shots) aur Wikimedia
+  Commons (banana/tomato/onion/salt) ke stable public URL, sab verify kiye
+  hue (200). Seed self-heal purani placeholder image ko startup par asli
+  photo se badal deta hai, isliye live DB bhi apne aap update ho jayegi.
+- **2 nayi category:** Beverages aur Fruits & Vegetables (kul 5 category).
+- **Zyada products:** marketplace 6 → 16 product (dono vendor, har category
+  me 3-4), price comparison 5 → 10 product. Naye comparison price bhi
+  `source="seed"` hi hain — live claim nahi, scraper block hone par yahi
+  fallback design hai.
+- Frontend me image `object-contain` hai taaki pack shot crop na ho.

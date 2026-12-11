@@ -50,7 +50,7 @@ export default function Marketplace() {
       <div className="grid md:grid-cols-3 gap-4">
         {products.map((p) => (
           <div key={p.id} className="bg-white rounded shadow p-4">
-            <img src={p.image_url} alt={p.name} className="w-full h-36 object-cover rounded mb-2" />
+            <img src={p.image_url} alt={p.name} className="w-full h-36 object-contain bg-white rounded mb-2" />
             <h2 className="font-semibold">{p.name}</h2>
             <p className="text-sm text-gray-500">{p.description}</p>
             <p className="text-sm">Seller: {p.vendor} · {p.category}</p>

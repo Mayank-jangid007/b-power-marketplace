@@ -41,7 +41,7 @@ export default function ComparePage() {
       <div className="grid md:grid-cols-2 gap-4">
         {items.map((item) => (
           <div key={item.id} className="bg-white rounded shadow p-4 flex gap-4">
-            <img src={item.image_url} alt={item.name} className="w-24 h-24 object-cover rounded" />
+            <img src={item.image_url} alt={item.name} className="w-24 h-24 object-contain bg-white rounded" />
             <div className="flex-1">
               <h2 className="font-semibold">{item.name}</h2>
               {item.savings > 0 && (
