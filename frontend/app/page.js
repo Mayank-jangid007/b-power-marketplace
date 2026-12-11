@@ -66,7 +66,7 @@ export default function ComparePage() {
               </div>
               <p className="text-xs text-gray-400 mt-2">
                 Last updated: {item.prices[0]?.updated_at ? new Date(item.prices[0].updated_at).toLocaleString() : "-"}
-                {" · "}Source: {item.prices[0]?.source}
+                {" · "}{item.prices[0]?.source === "seed" ? "Sample data (live source blocked)" : "Live price"}
               </p>
             </div>
           </div>
