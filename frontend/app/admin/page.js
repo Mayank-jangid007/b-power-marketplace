@@ -17,7 +17,7 @@ export default function Admin() {
       setProducts(await api("/api/admin/products"));
       setOrders(await api("/api/admin/orders"));
       setCommission(await api("/api/admin/commissions"));
-    } catch (e) { setMsg(e.message + " — admin login karo"); }
+    } catch (e) { setMsg(e.message + " — please log in as admin"); }
   }
   useEffect(() => { load(); }, []);
 
@@ -33,14 +33,14 @@ export default function Admin() {
     e.preventDefault();
     try {
       await api("/api/admin/categories", { method: "POST", body: JSON.stringify({ name: catName }) });
-      setCatName(""); setMsg("Category ban gayi");
+      setCatName(""); setMsg("Category created successfully");
     } catch (err) { setMsg(err.message); }
   }
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-2">Admin Panel</h1>
-      {commission && <p className="mb-4">Platform commission kul: <b>₹{commission.total_commission}</b> ({commission.entries} sales par)</p>}
+      {commission && <p className="mb-4">Total platform commission: <b>₹{commission.total_commission}</b> (from {commission.entries} sales)</p>}
       {msg && <p className="text-emerald-700 mb-2">{msg}</p>}
 
       <h2 className="font-bold mb-2">Vendors</h2>
@@ -54,13 +54,13 @@ export default function Admin() {
         </div>
       ))}
 
-      <h2 className="font-bold mt-6 mb-2">Category banao</h2>
+      <h2 className="font-bold mt-6 mb-2">Add Category</h2>
       <form onSubmit={addCategory} className="flex gap-2 mb-6">
-        <input value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="Category naam" className="border rounded px-3 py-1" />
+        <input value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="Category name" className="border rounded px-3 py-1" />
         <button className="bg-emerald-600 text-white px-4 py-1 rounded">Add</button>
       </form>
 
-      <h2 className="font-bold mb-2">Saare Products</h2>
+      <h2 className="font-bold mb-2">All Products</h2>
       {products.map((p) => (
         <div key={p.id} className="bg-white rounded shadow p-3 mb-2 flex justify-between">
           <span>{p.name} — ₹{p.price} · {p.vendor} · stock {p.stock}</span>
@@ -68,7 +68,7 @@ export default function Admin() {
         </div>
       ))}
 
-      <h2 className="font-bold mt-6 mb-2">Saare Orders</h2>
+      <h2 className="font-bold mt-6 mb-2">All Orders</h2>
       {orders.map((o) => (
         <div key={o.id} className="bg-white rounded shadow p-3 mb-2">
           <p className="font-semibold">Order #{o.id} · ₹{o.total} · {o.status}</p>

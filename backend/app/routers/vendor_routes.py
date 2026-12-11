@@ -33,7 +33,7 @@ def add_product(data: schemas.ProductIn, db: Session = Depends(get_db),
                 user=Depends(require_role("vendor"))):
     v = my_vendor(db, user)
     if v.status != "approved":
-        raise HTTPException(403, "Admin approval pending hai")
+        raise HTTPException(403, "Admin approval is pending")
     p = models.Product(name=data.name, description=data.description,
                        image_url=data.image_url, price=data.price, mrp=data.mrp,
                        category_id=data.category_id, vendor_id=v.id)
@@ -51,7 +51,7 @@ def edit_product(product_id: int, data: schemas.ProductIn, db: Session = Depends
     v = my_vendor(db, user)
     p = db.get(models.Product, product_id)
     if not p or p.vendor_id != v.id:
-        raise HTTPException(404, "Apna product nahi mila")
+        raise HTTPException(404, "Product not found")
     p.name, p.description, p.image_url = data.name, data.description, data.image_url
     p.price, p.mrp, p.category_id = data.price, data.mrp, data.category_id
     if p.inventory:
@@ -68,7 +68,7 @@ def delete_product(product_id: int, db: Session = Depends(get_db),
     v = my_vendor(db, user)
     p = db.get(models.Product, product_id)
     if not p or p.vendor_id != v.id:
-        raise HTTPException(404, "Apna product nahi mila")
+        raise HTTPException(404, "Product not found")
     if p.inventory:
         db.delete(p.inventory)
     db.delete(p)
@@ -96,9 +96,9 @@ def update_item_status(item_id: int, data: schemas.StatusIn,
     v = my_vendor(db, user)
     item = db.get(models.OrderItem, item_id)
     if not item or item.vendor_id != v.id:
-        raise HTTPException(404, "Order item nahi mila")
+        raise HTTPException(404, "Order item not found")
     if data.status not in ("placed", "shipped", "delivered", "cancelled"):
-        raise HTTPException(400, "Galat status")
+        raise HTTPException(400, "Invalid status")
     item.status = data.status
     db.commit()
     return {"item_id": item.id, "status": item.status}

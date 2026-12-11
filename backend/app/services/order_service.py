@@ -19,7 +19,7 @@ def place_order(db: Session, customer, items, payment_method: str):
             raise HTTPException(404, f"Product {item.product_id} not found")
         stock = product.inventory.stock if product.inventory else 0
         if stock < item.qty:
-            raise HTTPException(400, f"'{product.name}' ka stock kam hai (bache: {stock})")
+            raise HTTPException(400, f"Insufficient stock for '{product.name}' (available: {stock})")
         product.inventory.stock -= item.qty  # stock ghatao
         line = models.OrderItem(
             order_id=order.id, product_id=product.id,

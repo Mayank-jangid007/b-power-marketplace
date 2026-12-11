@@ -13,21 +13,21 @@ export default function ComparePage() {
   useEffect(() => {
     api(`/api/compare?q=${encodeURIComponent(q)}&sort=${sort}`)
       .then(setItems)
-      .catch(() => setError("Backend band hai? Pehle backend chalao (port 8000)"));
+      .catch(() => setError("Unable to reach the server. Please try again shortly."));
   }, [q, sort]);
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-1">Blinkit vs Zepto — Price Compare</h1>
-      <p className="text-gray-600 mb-4">Sabse sasti price par green badge, bachat bhi dikhti hai.</p>
+      <p className="text-gray-600 mb-4">The lowest price is highlighted with a green badge, along with your savings.</p>
       <div className="flex gap-2 mb-4">
         <input value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder="Product search karo, jaise milk"
+          placeholder="Search products, e.g. milk"
           className="border rounded px-3 py-2 flex-1" />
         <select value={sort} onChange={(e) => setSort(e.target.value)} className="border rounded px-2">
-          <option value="price_low">Price: kam se zyada</option>
-          <option value="price_high">Price: zyada se kam</option>
-          <option value="savings">Sabse zyada bachat</option>
+          <option value="price_low">Price: Low to High</option>
+          <option value="price_high">Price: High to Low</option>
+          <option value="savings">Highest Savings</option>
         </select>
       </div>
       {error && <p className="text-red-600">{error}</p>}
@@ -39,7 +39,7 @@ export default function ComparePage() {
               <h2 className="font-semibold">{item.name}</h2>
               {item.savings > 0 && (
                 <p className="text-emerald-700 text-sm font-medium">
-                  ₹{item.savings} bachat ({item.savings_percent}%)
+                  You save ₹{item.savings} ({item.savings_percent}%)
                 </p>
               )}
               <div className="mt-2 space-y-1">
@@ -47,8 +47,8 @@ export default function ComparePage() {
                   <div key={p.platform}
                     className={`flex justify-between rounded px-2 py-1 ${p.is_lowest ? "bg-emerald-100 border border-emerald-500" : "bg-gray-50"}`}>
                     <span>{p.platform}
-                      {p.is_lowest && <span className="ml-2 bg-emerald-600 text-white text-xs px-2 py-0.5 rounded">Sabse sasta</span>}
-                      {!p.available && <span className="ml-2 text-red-600 text-xs">Available nahi</span>}
+                      {p.is_lowest && <span className="ml-2 bg-emerald-600 text-white text-xs px-2 py-0.5 rounded">Lowest price</span>}
+                      {!p.available && <span className="ml-2 text-red-600 text-xs">Out of stock</span>}
                     </span>
                     <span className="text-right">
                       <b>₹{p.price}</b>
@@ -59,13 +59,13 @@ export default function ComparePage() {
               </div>
               <p className="text-xs text-gray-400 mt-2">
                 Last updated: {item.prices[0]?.updated_at ? new Date(item.prices[0].updated_at).toLocaleString() : "-"}
-                {" · "}source: {item.prices[0]?.source}
+                {" · "}Source: {item.prices[0]?.source}
               </p>
             </div>
           </div>
         ))}
       </div>
-      {items.length === 0 && !error && <p className="text-gray-500">Koi product nahi mila.</p>}
+      {items.length === 0 && !error && <p className="text-gray-500">No products found.</p>}
     </div>
   );
 }

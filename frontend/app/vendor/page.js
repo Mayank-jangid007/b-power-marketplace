@@ -20,7 +20,7 @@ export default function Vendor() {
       setProducts(await api("/api/vendor/products"));
       setOrders(await api("/api/vendor/orders"));
       setCategories(await api("/api/categories"));
-    } catch (e) { setMsg(e.message + " — vendor login karo"); }
+    } catch (e) { setMsg(e.message + " — please log in as a vendor"); }
   }
   useEffect(() => { load(); }, []);
 
@@ -31,7 +31,7 @@ export default function Vendor() {
     try {
       if (editId) await api(`/api/vendor/products/${editId}`, { method: "PUT", body: JSON.stringify(body) });
       else await api("/api/vendor/products", { method: "POST", body: JSON.stringify(body) });
-      setForm(empty); setEditId(null); setMsg("Save ho gaya"); load();
+      setForm(empty); setEditId(null); setMsg("Product saved successfully"); load();
     } catch (err) { setMsg(err.message); }
   }
 
@@ -49,11 +49,11 @@ export default function Vendor() {
     <div>
       <h1 className="text-2xl font-bold">Vendor Dashboard</h1>
       {me && <p className="mb-4">{me.shop_name} · status: <b>{me.status}</b>
-        {me.status !== "approved" && " (admin approval ka wait karo)"}</p>}
+        {me.status !== "approved" && " (awaiting admin approval)"}</p>}
       {msg && <p className="text-emerald-700 mb-2">{msg}</p>}
 
       <form onSubmit={submit} className="bg-white rounded shadow p-4 grid md:grid-cols-3 gap-2 mb-6">
-        <input required placeholder="Product naam" value={form.name} onChange={set("name")} className="border rounded px-2 py-1" />
+        <input required placeholder="Product name" value={form.name} onChange={set("name")} className="border rounded px-2 py-1" />
         <input placeholder="Description" value={form.description} onChange={set("description")} className="border rounded px-2 py-1" />
         <input placeholder="Image URL" value={form.image_url} onChange={set("image_url")} className="border rounded px-2 py-1" />
         <input required type="number" placeholder="Price ₹" value={form.price} onChange={set("price")} className="border rounded px-2 py-1" />
@@ -65,7 +65,7 @@ export default function Vendor() {
         <button className="bg-emerald-600 text-white rounded px-4 py-1">{editId ? "Update" : "Add Product"}</button>
       </form>
 
-      <h2 className="font-bold mb-2">Mere Products</h2>
+      <h2 className="font-bold mb-2">My Products</h2>
       {products.map((p) => (
         <div key={p.id} className="bg-white rounded shadow p-3 mb-2 flex justify-between">
           <span>{p.name} — ₹{p.price} · stock {p.stock}</span>
@@ -76,7 +76,7 @@ export default function Vendor() {
         </div>
       ))}
 
-      <h2 className="font-bold mt-6 mb-2">Mere Orders</h2>
+      <h2 className="font-bold mt-6 mb-2">My Orders</h2>
       {orders.map((o) => (
         <div key={o.item_id} className="bg-white rounded shadow p-3 mb-2 flex justify-between items-center">
           <span>Order #{o.order_id} · {o.product} × {o.qty} — ₹{o.price}</span>
@@ -88,7 +88,7 @@ export default function Vendor() {
           </select>
         </div>
       ))}
-      {orders.length === 0 && <p className="text-gray-500">Abhi koi order nahi aaya.</p>}
+      {orders.length === 0 && <p className="text-gray-500">No orders received yet.</p>}
     </div>
   );
 }

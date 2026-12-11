@@ -26,9 +26,9 @@ def vendor_action(vendor_id: int, action: str, db: Session = Depends(get_db),
     # action = approve | reject
     v = db.get(models.Vendor, vendor_id)
     if not v:
-        raise HTTPException(404, "Vendor nahi mila")
+        raise HTTPException(404, "Vendor not found")
     if action not in ("approve", "reject"):
-        raise HTTPException(400, "Action approve ya reject hona chahiye")
+        raise HTTPException(400, "Action must be approve or reject")
     v.status = "approved" if action == "approve" else "rejected"
     db.commit()
     return {"id": v.id, "status": v.status}
@@ -44,7 +44,7 @@ def admin_delete_product(product_id: int, db: Session = Depends(get_db),
                          user=Depends(require_role("admin"))):
     p = db.get(models.Product, product_id)
     if not p:
-        raise HTTPException(404, "Product nahi mila")
+        raise HTTPException(404, "Product not found")
     if p.inventory:
         db.delete(p.inventory)
     db.delete(p)
@@ -56,7 +56,7 @@ def admin_delete_product(product_id: int, db: Session = Depends(get_db),
 def add_category(data: schemas.CategoryIn, db: Session = Depends(get_db),
                  user=Depends(require_role("admin"))):
     if db.query(models.Category).filter_by(name=data.name).first():
-        raise HTTPException(400, "Category pehle se hai")
+        raise HTTPException(400, "Category already exists")
     c = models.Category(name=data.name)
     db.add(c)
     db.commit()

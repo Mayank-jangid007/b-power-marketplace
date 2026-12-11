@@ -12,7 +12,7 @@ export default function Orders() {
   return (
     <div>
       <h1 className="text-2xl font-bold mb-4">My Orders</h1>
-      {error && <p className="text-red-600">{error} — pehle login karo</p>}
+      {error && <p className="text-red-600">{error} — please log in to view your orders</p>}
       {orders.map((o) => (
         <div key={o.id} className="bg-white rounded shadow p-4 mb-3">
           <p className="font-semibold">Order #{o.id} · ₹{o.total} · {o.status}</p>
@@ -22,7 +22,7 @@ export default function Orders() {
           ))}
         </div>
       ))}
-      {orders.length === 0 && !error && <p className="text-gray-500">Abhi koi order nahi hai.</p>}
+      {orders.length === 0 && !error && <p className="text-gray-500">You have no orders yet.</p>}
     </div>
   );
 }

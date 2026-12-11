@@ -26,14 +26,14 @@ export default function Cart() {
       });
       localStorage.removeItem("cart");
       setCart([]);
-      setMsg(`Order #${order.id} ho gaya, total ₹${order.total}. Vendor-wise split: ${JSON.stringify(order.vendor_split)}`);
-    } catch (e) { setMsg(e.message + " (login kiya hai?)"); }
+      setMsg(`Order #${order.id} placed successfully. Total: ₹${order.total}. Vendor-wise split: ${JSON.stringify(order.vendor_split)}`);
+    } catch (e) { setMsg(e.message + " (please log in to continue)"); }
   }
 
   return (
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-4">Cart</h1>
-      {cart.length === 0 && <p className="text-gray-500">Cart khali hai.</p>}
+      {cart.length === 0 && <p className="text-gray-500">Your cart is empty.</p>}
       {cart.map((i) => (
         <div key={i.product_id} className="bg-white rounded shadow p-3 mb-2 flex justify-between items-center">
           <span>{i.name} — ₹{i.price}</span>

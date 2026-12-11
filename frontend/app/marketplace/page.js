@@ -13,7 +13,7 @@ export default function Marketplace() {
   useEffect(() => { api("/api/categories").then(setCategories).catch(() => {}); }, []);
   useEffect(() => {
     api(`/api/products?q=${encodeURIComponent(q)}&category_id=${cat}`)
-      .then(setProducts).catch(() => setMsg("Backend band hai?"));
+      .then(setProducts).catch(() => setMsg("Unable to reach the server. Please try again shortly."));
   }, [q, cat]);
 
   function addToCart(p) {
@@ -23,17 +23,17 @@ export default function Marketplace() {
     if (found) found.qty += 1;
     else cart.push({ product_id: p.id, name: p.name, price: p.price, qty: 1 });
     localStorage.setItem("cart", JSON.stringify(cart));
-    setMsg(`${p.name} cart me dal gaya`);
+    setMsg(`${p.name} added to cart`);
   }
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-4">Marketplace</h1>
       <div className="flex gap-2 mb-4">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Product search"
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products"
           className="border rounded px-3 py-2 flex-1" />
         <select value={cat} onChange={(e) => setCat(Number(e.target.value))} className="border rounded px-2">
-          <option value={0}>Saari categories</option>
+          <option value={0}>All categories</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </div>
